@@ -53,8 +53,7 @@
                             <field name="visitor_type" widget="badge"
                                    decoration-info="visitor_type == 'new'"
                                    decoration-success="visitor_type == 'returning'"/>
-                            <field name="is_frequent_visitor" widget="badge" invisible="not is_frequent_visitor"
-                                   decoration-warning="is_frequent_visitor" string="Frequent Guest"/>
+                            <field name="is_frequent_visitor" widget="boolean" invisible="not is_frequent_visitor" string="Frequent Guest"/>
                         </div>
                     </div>
                     <group>

@@ -33,4 +33,8 @@ if device:
 else:
     Device.create(values)
 env.cr.commit()
-print("Registered synchronization device:", device_id)
+print("Registered synchronization device:", device_id, flush=True)
+# Odoo's Python shell catches SystemExit raised by --shell-file and leaves
+# its interactive prompt running. This is a one-off ACA exec process, so exit
+# it directly after committing and flushing the registration marker.
+os._exit(0)

@@ -1,0 +1,86 @@
+<odoo>
+    <record id="maintenance_equipment_view_form_asset_integration" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.asset.integration</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='equipment_properties']" position="replace"/>
+            <xpath expr="//notebook" position="replace">
+                <notebook>
+                    <page string="General Information" name="general_information">
+                        <group>
+                            <group>
+                                <field name="asset_reference"/>
+                                <field name="model"/>
+                                <field name="serial_no"/>
+                                <field name="partner_id" string="Vendor"/>
+                                <field name="partner_ref"/>
+                            </group>
+                            <group>
+                                <field name="effective_date"/>
+                                <field name="cost" groups="maintenance.group_equipment_manager"/>
+                                <field name="expected_mtbf"/>
+                                <field name="mtbf"/>
+                                <field name="estimated_next_failure"/>
+                                <field name="latest_failure_date"/>
+                                <field name="mttr"/>
+                            </group>
+                        </group>
+                        <field name="equipment_properties" nolabel="1" columns="2"/>
+                        <group>
+                            <field name="note"/>
+                        </group>
+                    </page>
+                    <page string="Inventory &amp; Purchase" name="inventory_purchase">
+                        <group>
+                            <group>
+                                <field name="product_id"/>
+                                <field name="lot_id"/>
+                                <field name="purchase_order_id"/>
+                                <field name="purchase_line_id"/>
+                            </group>
+                            <group>
+                                <field name="supplier_id"/>
+                                <field name="purchase_currency_id" invisible="1"/>
+                                <field name="purchase_cost" widget="monetary"/>
+                                <field name="receipt_date"/>
+                                <field name="sourcing_note"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Installation" name="installation">
+                        <group>
+                            <group>
+                                <field name="installation_reference"/>
+                                <field name="customer_id"/>
+                                <field name="installation_location"/>
+                            </group>
+                            <group>
+                                <field name="installation_date"/>
+                                <field name="commissioning_date"/>
+                                <field name="installed_by_id"/>
+                            </group>
+                        </group>
+                    </page>
+                    <page string="Warranty" name="warranty">
+                        <group>
+                            <group>
+                                <field name="warranty_provider_id"/>
+                                <field name="warranty_type"/>
+                                <field name="warranty_start_date"/>
+                                <field name="warranty_duration_months"/>
+                            </group>
+                            <group>
+                                <field name="warranty_expiry_date"/>
+                                <field name="warranty_status"/>
+                                <field name="warranty_document" filename="warranty_document_filename"/>
+                                <field name="warranty_document_filename" invisible="1"/>
+                                <field name="warranty_date" invisible="1"/>
+                            </group>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

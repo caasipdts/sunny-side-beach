@@ -1,0 +1,71 @@
+services:
+  odoo:
+    build:
+      context: ../..
+      dockerfile: deploy/cloud/Dockerfile.odoo
+    image: ${ODOO_IMAGE:-ghcr.io/caasipdts/sunnyside-odoo:latest}
+    environment:
+      HOST: ${PG_HOST}
+      PORT: ${PG_PORT:-5432}
+      USER: ${PG_USER:-odoo}
+      PASSWORD: ${PG_PASSWORD}
+      PGSSLMODE: ${PG_SSLMODE:-require}
+      SUNNYSIDE_SYNC_ORIGIN: cloud
+      SUNNYSIDE_SYNC_DEVICE_ID: ${SYNC_DEVICE_ID:-reception-laptop}
+      SUNNYSIDE_SYNC_DEVICE_TOKEN_FILE: /run/secrets/sync_device_token
+    secrets:
+      - source: odoo_config
+        target: /etc/odoo/odoo.conf
+      - sync_device_token
+    volumes:
+      - cloud_odoo_data:/var/lib/odoo
+    command:
+      - odoo
+      - --config=/etc/odoo/odoo.conf
+      - --database=sunnyside_cloud
+      - --without-demo=all
+      - --proxy-mode
+    ports:
+      - "8069:8069"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8069/web/login >/dev/null"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  worker:
+    profiles: [worker]
+    build:
+      context: ../../custom-addons/sunnyside_sync
+      dockerfile: Dockerfile.worker
+    image: ${WORKER_IMAGE:-ghcr.io/caasipdts/sunnyside-worker:latest}
+    depends_on:
+      odoo:
+        condition: service_healthy
+    environment:
+      SUNNYSIDE_SYNC_CONFIG: /run/secrets/worker_config
+      SUNNYSIDE_SYNC_ODOO_URL: ${WORKER_ODOO_URL:-http://odoo:8069}
+      SUNNYSIDE_SYNC_CLOUD_URL: ${WORKER_CLOUD_URL}
+      SUNNYSIDE_SYNC_DEVICE_ID: ${SYNC_DEVICE_ID:-reception-laptop}
+      SUNNYSIDE_SYNC_TOKEN_FILE: /run/secrets/sync_device_token
+      SUNNYSIDE_SYNC_VERIFY_TLS: "true"
+      SUNNYSIDE_SYNC_LOCK_FILE: /home/worker/.local/share/SunnysideSync/worker.lock
+    secrets:
+      - worker_config
+      - sync_device_token
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  cloud_odoo_data:
+
+secrets:
+  odoo_config:
+    file: ./secrets/odoo.conf
+  sync_device_token:
+    file: ./secrets/sync_device_token
+  worker_config:
+    file: ./secrets/worker.ini

@@ -176,7 +176,13 @@ class SunnysideVisit(models.Model):
             },
         }
 
-    @api.depends('visitor_id', 'check_in_datetime')
+    @api.depends(
+        'visitor_id',
+        'check_in_datetime',
+        'state',
+        'visitor_id.sunnyside_visit_ids.check_in_datetime',
+        'visitor_id.sunnyside_visit_ids.state',
+    )
     def _compute_visitor_type(self):
         for visit in self:
             if not visit.visitor_id:

@@ -1,5 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
+    <record id="location_other" model="sunnyside.location">
+        <field name="name">International</field>
+        <field name="description">Other locations outside Nigeria</field>
+    </record>
+    
+    <record id="location_other" model="sunnyside.location">
+        <field name="name">Another State</field>
+        <field name="description">Other locations within Nigeria</field>
+    </record>
+    
+    <record id="location_abraham_adesanya" model="sunnyside.location">
+        <field name="name">Abraham Adesanya</field>
+        <field name="description">Abraham Adesanya, Ajah axis, Lagos</field>
+    </record>
+    
+    <record id="location_ajah" model="sunnyside.location">
+        <field name="name">Ajah</field>
+        <field name="description">Ajah, Eti-Osa, Lagos</field>
+    </record>
+
+    <record id="location_badore" model="sunnyside.location">
+        <field name="name">Badore</field>
+        <field name="description">Badore, Ajah, Lagos</field>
+    </record>
+
+    <record id="location_chevron" model="sunnyside.location">
+        <field name="name">Chevron</field>
+        <field name="description">Chevron Drive / Lekki axis, Lagos</field>
+    </record>
+
     <record id="location_lekki_phase_1" model="sunnyside.location">
         <field name="name">Lekki Phase 1</field>
         <field name="description">Lekki Phase 1, Eti-Osa, Lagos</field>
@@ -25,29 +55,9 @@
         <field name="description">Oniru, Eti-Osa, Lagos</field>
     </record>
 
-    <record id="location_ajah" model="sunnyside.location">
-        <field name="name">Ajah</field>
-        <field name="description">Ajah, Eti-Osa, Lagos</field>
-    </record>
-
     <record id="location_sangotedo" model="sunnyside.location">
         <field name="name">Sangotedo</field>
         <field name="description">Sangotedo, Eti-Osa, Lagos</field>
-    </record>
-
-    <record id="location_abraham_adesanya" model="sunnyside.location">
-        <field name="name">Abraham Adesanya</field>
-        <field name="description">Abraham Adesanya, Ajah axis, Lagos</field>
-    </record>
-
-    <record id="location_badore" model="sunnyside.location">
-        <field name="name">Badore</field>
-        <field name="description">Badore, Ajah, Lagos</field>
-    </record>
-
-    <record id="location_chevron" model="sunnyside.location">
-        <field name="name">Chevron</field>
-        <field name="description">Chevron Drive / Lekki axis, Lagos</field>
     </record>
 
     <record id="location_osapa_london" model="sunnyside.location">
@@ -90,13 +100,4 @@
         <field name="description">Ikorodu, Lagos</field>
     </record>
 
-    <record id="location_other" model="sunnyside.location">
-        <field name="name">Another State</field>
-        <field name="description">Other locations within Nigeria</field>
-    </record>
-
-    <record id="location_other" model="sunnyside.location">
-        <field name="name">International</field>
-        <field name="description">Other locations outside Nigeria</field>
-    </record>
 </odoo>

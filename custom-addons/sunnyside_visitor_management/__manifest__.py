@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Sunnyside Beach - Visitor Management',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Customizations/Operations',
     'summary': 'Visitor tracking, check-ins, and neighbourhood demographics for Sunnyside Beach',
     'description': """

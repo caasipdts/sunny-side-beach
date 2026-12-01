@@ -1,0 +1,78 @@
+properties:
+  managedEnvironmentId: /subscriptions/${SUBSCRIPTION_ID}/resourceGroups/rg-jordan/providers/Microsoft.App/managedEnvironments/sunnyside-env
+  configuration:
+    activeRevisionsMode: Single
+    ingress:
+      external: true
+      targetPort: 8069
+      transport: auto
+      allowInsecure: false
+    registries:
+      - server: ${ACR_LOGIN_SERVER}
+        username: ${ACR_USERNAME}
+        passwordSecretRef: acr-password
+    secrets:
+      - name: acr-password
+        value: "${ACR_PASSWORD}"
+      - name: pg-password
+        value: "${PG_PASSWORD}"
+      - name: sync-device-token
+        value: "${SYNC_DEVICE_TOKEN}"
+      - name: odoo-conf
+        value: |
+          [options]
+          addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+          data_dir = /var/lib/odoo
+          admin_passwd = ${ODOO_ADMIN_PASSWD}
+          db_host = ${PG_SERVER_NAME}.postgres.database.azure.com
+          db_port = 5432
+          db_user = odooadmin
+          db_password = ${PG_PASSWORD}
+          db_sslmode = require
+          db_name = sunnyside_cloud
+          dbfilter = ^sunnyside_cloud$
+          list_db = False
+          proxy_mode = True
+          workers = 0
+          max_cron_threads = 1
+          limit_memory_hard = 1610612736
+          limit_memory_soft = 1342177280
+  template:
+    containers:
+      - name: odoo
+        image: ${ACR_LOGIN_SERVER}/sunnyside-odoo:${IMAGE_TAG}
+        env:
+          - name: SUNNYSIDE_SYNC_DEVICE_ID
+            value: "${SYNC_DEVICE_ID}"
+          - name: SUNNYSIDE_SYNC_DEVICE_TOKEN_FILE
+            value: /run/secrets/sync_device_token
+        resources:
+          cpu: 0.75
+          memory: 1.5Gi
+        command:
+          - odoo
+          - --config=/run/secrets/odoo.conf
+          - --database=sunnyside_cloud
+          - -i
+          - base,sunnyside_visitor_management,sunnyside_sync
+          - --without-demo
+          - --proxy-mode
+        volumeMounts:
+          - volumeName: odoo-filestore
+            mountPath: /var/lib/odoo
+          - volumeName: odoo-secrets
+            mountPath: /run/secrets
+    scale:
+      minReplicas: 1
+      maxReplicas: 1
+    volumes:
+      - name: odoo-filestore
+        storageType: AzureFile
+        storageName: odoofilestore
+      - name: odoo-secrets
+        storageType: Secret
+        secrets:
+          - secretRef: odoo-conf
+            path: odoo.conf
+          - secretRef: sync-device-token
+            path: sync_device_token
