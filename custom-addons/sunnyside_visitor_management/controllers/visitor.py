@@ -205,6 +205,7 @@ class SunnysideVisitorController(http.Controller):
                 'submission_token': submission_token,
                 'source': visit_source,
                 'privacy_notice_version': PRIVACY_NOTICE_VERSION,
+                'visitor_type': 'new',
                 'values': {},
                 'errors': {},
             })
@@ -242,6 +243,7 @@ class SunnysideVisitorController(http.Controller):
                     'submission_token': submission_token,
                     'source': visit_source,
                     'privacy_notice_version': PRIVACY_NOTICE_VERSION,
+                    'visitor_type': post.get('visitor_type') or 'new',
                     'values': post,
                     'errors': {'phone': err_msg},
                 })
@@ -263,6 +265,7 @@ class SunnysideVisitorController(http.Controller):
                     'submission_token': submission_token,
                     'source': visit_source,
                     'privacy_notice_version': PRIVACY_NOTICE_VERSION,
+                    'visitor_type': post.get('visitor_type') or 'new',
                     'values': post,
                     'errors': {'phone': phone_err},
                 })
@@ -346,9 +349,10 @@ class SunnysideVisitorController(http.Controller):
                     headers=[('Content-Type', 'application/json')]
                 )
 
-            # Standard POST fallback: render Screen 2 with phone locked in
+            # Standard POST fallback: no matching profile for a "returning"
+            # submission — re-render the single-step form with guidance.
             return request.render('sunnyside_visitor_management.checkin_page', {
-                'screen': 2,
+                'screen': 1,
                 'countries': countries,
                 'default_country_code': post.get('country_code', 'NG'),
                 'default_dial_code': country_dial_code,
@@ -356,12 +360,11 @@ class SunnysideVisitorController(http.Controller):
                 'submission_token': submission_token,
                 'source': visit_source,
                 'privacy_notice_version': PRIVACY_NOTICE_VERSION,
-                'values': {
-                    'phone': raw_phone,
-                    'normalized_phone': normalized_phone,
-                    'country_dial_code': country_dial_code,
+                'visitor_type': 'new',
+                'values': post,
+                'errors': {
+                    'phone': _("We couldn't find a profile for this number, so we've switched you to New Visitor registration.")
                 },
-                'errors': {},
             })
 
         # ====================================================
@@ -386,6 +389,7 @@ class SunnysideVisitorController(http.Controller):
                     'submission_token': submission_token,
                     'source': visit_source,
                     'privacy_notice_version': PRIVACY_NOTICE_VERSION,
+                    'visitor_type': post.get('visitor_type') or 'new',
                     'values': post,
                     'errors': {'general': err_msg},
                 })
@@ -457,6 +461,7 @@ class SunnysideVisitorController(http.Controller):
                     'submission_token': submission_token,
                     'source': visit_source,
                     'privacy_notice_version': PRIVACY_NOTICE_VERSION,
+                    'visitor_type': post.get('visitor_type') or 'new',
                     'values': post,
                     'errors': errors,
                 })

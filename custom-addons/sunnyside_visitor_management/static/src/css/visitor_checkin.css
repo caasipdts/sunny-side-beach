@@ -111,10 +111,39 @@
 .visitor-checkin-phone-row input[type="tel"] {
     flex: 1 1 auto;
     min-width: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
+    border-radius: 6px;
+}
+
+.visitor-checkin-toggle {
+    display: flex;
+    gap: 0;
+    padding: 6px;
+    margin-bottom: 16px;
+    background-color: rgba(245, 223, 194, 0.28);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+}
+
+.visitor-checkin-toggle-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 999px;
+    background-color: transparent;
+    color: #00334e;
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.visitor-checkin-toggle-btn.active {
+    background-color: #00334e;
+    color: #f5dfc2;
 }
 
 .visitor-checkin-primary {
@@ -233,15 +262,15 @@
         display: none;
     }
 
-    #newRegistrationFields:not([hidden]) {
+    #newVisitorFields:not([hidden]) {
         display: grid;
         grid-template-columns: 1fr 1fr;
         column-gap: 12px;
         align-items: end;
     }
 
-    #newRegistrationFields > div:nth-child(3),
-    #newRegistrationFields > div:last-child {
+    #newVisitorFields > div:nth-child(3),
+    #newVisitorFields > div:last-child {
         grid-column: 1 / -1;
     }
 }
