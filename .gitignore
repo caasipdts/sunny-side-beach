@@ -61,3 +61,6 @@ env/
 backups/
 *.dump
 
+# Local dev Makefile
+Makefile
+

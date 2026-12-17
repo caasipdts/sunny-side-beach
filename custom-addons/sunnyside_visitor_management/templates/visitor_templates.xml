@@ -9,7 +9,7 @@
                 <main class="visitor-checkin-shell">
 
                     <!-- Direct Cache-busted Stylesheet Link -->
-                    <link rel="stylesheet" type="text/css" href="/sunnyside_visitor_management/static/src/css/visitor_checkin.css?v=19.0.3.1"/>
+                    <link rel="stylesheet" type="text/css" href="/sunnyside_visitor_management/static/src/css/visitor_checkin.css?v=19.0.4.7"/>
 
                     <!-- Centered Circular Logo -->
                     <div class="text-center mb-3">
@@ -30,11 +30,26 @@
                         <input type="hidden" name="source" id="source" t-att-value="source"/>
                         <input type="hidden" name="country_dial_code" id="country_dial_code" t-att-value="default_dial_code or values.get('country_dial_code', '234')"/>
                         <input type="hidden" name="country_code" id="country_code" t-att-value="default_country_code or values.get('country_code', 'NG')"/>
-                        <input type="hidden" name="action" id="form_action" t-att-value="'register' if screen == 2 else 'lookup'"/>
                         <input type="hidden" name="privacy_acknowledged" id="privacy_acknowledged" value="1"/>
+                        <input type="hidden" name="visitor_type" id="visitor_type"
+                               t-att-value="values.get('visitor_type') or visitor_type or 'new'"/>
+                        <input type="hidden" name="action" id="form_action"
+                               t-att-value="'lookup' if (values.get('visitor_type') or visitor_type or 'new') == 'returning' else 'register'"/>
+
+                        <!-- Visitor Type Switch: New vs Returning -->
+                        <div class="visitor-checkin-toggle" role="group" aria-label="Visitor type">
+                            <button type="button"
+                                    class="visitor-checkin-toggle-btn"
+                                    t-att-class="'visitor-checkin-toggle-btn active' if (values.get('visitor_type') or visitor_type or 'new') == 'new' else 'visitor-checkin-toggle-btn'"
+                                    data-visitor-type="new">New</button>
+                            <button type="button"
+                                    class="visitor-checkin-toggle-btn"
+                                    t-att-class="'visitor-checkin-toggle-btn active' if (values.get('visitor_type') or visitor_type or 'new') == 'returning' else 'visitor-checkin-toggle-btn'"
+                                    data-visitor-type="returning">Returning</button>
+                        </div>
 
                         <!-- Happy to Have You Here Alert Banner -->
-                        <div id="lookupMessage" t-attf-class="alert visitor-checkin-banner text-center py-2 #{'' if screen == 2 else 'd-none'}" role="status">
+                        <div id="lookupMessage" t-attf-class="alert visitor-checkin-banner text-center py-2 #{'d-none' if (values.get('visitor_type') or visitor_type or 'new') == 'returning' else ''}" role="status">
                             <div class="fw-bold">Happy to Have You Here!</div>
                             <div class="small">Just a few details and you're all set!</div>
                         </div>
@@ -43,26 +58,27 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold mb-1 visitor-checkin-label" for="phone">Phone / WhatsApp *</label>
                             <div class="input-group visitor-checkin-phone-row">
-                                <input type="tel" 
-                                       class="form-control s_website_form_input visitor-checkin-control" 
-                                       name="phone" 
-                                       id="phone" 
+                                <input type="tel"
+                                       class="form-control s_website_form_input visitor-checkin-control"
+                                       name="phone"
+                                       id="phone"
                                        t-att-value="values.get('phone', '')"
-                                       required="required" 
-                                       autocomplete="tel" 
-                                       inputmode="tel" 
-                                       aria-describedby="phoneValidationMessage" 
+                                       required="required"
+                                       autocomplete="tel"
+                                       inputmode="tel"
+                                       aria-describedby="phoneValidationMessage"
                                        placeholder="+234"/>
-                                <button type="button" id="lookupBtn" class="btn fw-bold visitor-checkin-primary">Check-In</button>
-                                <button type="button" id="changePhoneBtn" class="btn visitor-checkin-change" hidden="hidden">Change number</button>
                             </div>
                             <p id="phoneValidationMessage" class="small text-warning mt-1 mb-0" role="alert" hidden="hidden">
                                 Enter a valid phone number with 8 to 15 digits.
                             </p>
+                            <div id="phone_feedback" class="invalid-feedback d-block text-warning small d-none">
+                                <t t-out="errors.get('phone', '')"/>
+                            </div>
                         </div>
 
-                        <!-- New Registration Fields (Revealed on new visitor) -->
-                        <div id="newRegistrationFields" t-att-hidden="None if screen == 2 else 'hidden'">
+                        <!-- New Visitor Fields (hidden for returning visitors) -->
+                        <div id="newVisitorFields" t-att-hidden="'hidden' if (values.get('visitor_type') or visitor_type or 'new') == 'returning' else None">
                             
                             <!-- Your Name Field -->
                             <div class="mb-3">
@@ -116,30 +132,30 @@
                             </div>
                         </div>
 
-                        <!-- Additional Details & Submit -->
-                        <div id="additionalDetails" t-att-hidden="None if screen == 2 else 'hidden'">
-                            <div class="mb-3 form-check">
-                                <input type="checkbox" 
-                                       name="marketing_consent" 
-                                       id="marketing_consent" 
-                                       class="form-check-input" 
-                                       value="1"
-                                       t-att-checked="'checked' if values.get('marketing_consent') in ('1', True, 'true') else None"/>
-                                <label class="form-check-label small visitor-checkin-consent" for="marketing_consent">
-                                    Send me exclusive promos, discounts, and loyalty updates.
-                                </label>
-                            </div>
+                        <!-- Marketing Consent (new visitors only) -->
+                        <div id="marketingConsent" class="mb-3 form-check" t-att-hidden="'hidden' if (values.get('visitor_type') or visitor_type or 'new') == 'returning' else None">
+                            <input type="checkbox"
+                                   name="marketing_consent"
+                                   id="marketing_consent"
+                                   class="form-check-input"
+                                   value="1"
+                                   t-att-checked="'checked' if values.get('marketing_consent') in ('1', True, 'true') else None"/>
+                            <label class="form-check-label small visitor-checkin-consent" for="marketing_consent">
+                                Send me exclusive promos, discounts, and loyalty updates.
+                            </label>
+                        </div>
 
-                            <div class="text-end">
-                                <button type="submit" id="submitBtn" class="btn fw-bold visitor-checkin-primary">Submit</button>
-                            </div>
+                        <!-- Submit (visible for both visitor types) -->
+                        <div class="text-end">
+                            <button type="submit" id="submitBtn" class="btn fw-bold visitor-checkin-primary"
+                                    t-out="'Complete Check-in' if (values.get('visitor_type') or visitor_type or 'new') == 'new' else 'Check-In'">Check-In</button>
                         </div>
                     </form>
                 </main>
             </div>
 
             <!-- Client Script with cache-busting -->
-            <script type="text/javascript" src="/sunnyside_visitor_management/static/src/js/visitor_checkin.js?v=19.0.3.1"></script>
+            <script type="text/javascript" src="/sunnyside_visitor_management/static/src/js/visitor_checkin.js?v=19.0.4.7"></script>
         </t>
     </template>
 
@@ -151,7 +167,7 @@
             <div id="wrap" class="visitor-checkin-page visitor-checkin-success">
                 <main class="visitor-checkin-success-card">
                     <!-- Direct Cache-busted Stylesheet Link -->
-                    <link rel="stylesheet" type="text/css" href="/sunnyside_visitor_management/static/src/css/visitor_checkin.css?v=19.0.3.1"/>
+                    <link rel="stylesheet" type="text/css" href="/sunnyside_visitor_management/static/src/css/visitor_checkin.css?v=19.0.4.7"/>
 
                     <div class="text-center mb-3">
                         <img src="/sunnyside_visitor_management/static/src/img/sunnyside_logo.jpg" 
